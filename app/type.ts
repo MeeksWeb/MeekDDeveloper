@@ -1,6 +1,6 @@
 export type Projects = {
   id: string;
-  documentId: string
+  documentId: string;
   title: string;
   description: string;
   image: string;
@@ -20,6 +20,8 @@ export interface BlogPostMeta {
   title: string;
   excerpt: string;
   date: string;
+  documentId: string;
+  body: string;
 }
 
 export type AboutProps = {
@@ -57,7 +59,7 @@ export type StrapiProjects = {
       thumbnail?: { url: string };
     };
   };
-};   
+};
 
 export type StrapiAbout = {
   id: string;
@@ -68,3 +70,13 @@ export type StrapiAbout = {
   company?: string;
   summary?: string;
 };
+
+export interface StrapiBlogPost {
+  id: string;
+  slug: string;
+  title: string;
+  excerpt: string;
+  documentId: string;
+  body: string;
+  date: string;
+}

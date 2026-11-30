@@ -12,7 +12,7 @@ export async function loader({
   const imageUrl = import.meta.env.VITE_IMAGE_URL;
 
   const res = await fetch(
-    `${apiUrl}/projects?filters[featured][$eq]=true&sort=date:desc&populate=*`,
+    `${apiUrl}/projects?filters[featured][$eq]=true&sort=date:desc&populate=image`,
   );
   if (!res.ok)
     throw new Response("Failed to fetch data", {
@@ -34,7 +34,12 @@ export async function loader({
     solution: item.solution,
     overview: item.overview,
     image: item.image?.url
-      ? `${imageUrl}${item.image.formats?.medium?.url ?? item.image.url}`
+      ? `${imageUrl}${
+          item.image.formats?.small?.url ??
+          item.image.formats?.medium?.url ??
+          item.image.formats?.thumbnail?.url ??
+          item.image.url
+        }`
       : "/no-image.png",
   }));
 

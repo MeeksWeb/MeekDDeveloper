@@ -3,35 +3,39 @@ import { FaArrowLeft } from "react-icons/fa";
 import ReactMarkdown from "react-markdown";
 import { Link } from "react-router";
 import { reveal } from "~/motion";
-import type { BlogPostMeta } from "~/type";
+import type { BlogPostMeta, StrapiBlogPost, StrapiResponse } from "~/type";
 import type { Route } from "./+types/details";
 
 export async function loader({ request, params }: Route.LoaderArgs) {
   const { slug } = params;
-  const newUrl = new URL("/post-meta.json", request.url);
-  const res = await fetch(newUrl.href);
+  const apiUrl = import.meta.env.VITE_API_URL;
+
+  const res = await fetch(`${apiUrl}/blog-posts?filters[slug][$eq]=${slug}`);
 
   if (!res.ok)
     throw new Response("Failed to fetch data", {
       status: res.status,
     });
 
-  const data: BlogPostMeta[] = await res.json();
-  const postSlug = data.find((post) => post.slug === slug);
-  if (!postSlug) throw new Response("Not Found", { status: 404 });
+  const json: StrapiResponse<StrapiBlogPost> = await res.json();
 
-  //Get the markdown file
-  const getMarkDown = await import(`../../posts/${slug}.md?raw`);
+  const data = json.data[0];
+  if (!data) throw new Response("Not Found", { status: 404 });
 
-  return {
-    postSlug,
-    getMarkDown: getMarkDown.default,
+  const postSlug: BlogPostMeta = {
+    id: data.id,
+    documentId: data.documentId,
+    title: data.title,
+    slug: data.slug,
+    excerpt: data.excerpt,
+    body: data.body,
+    date: data.date,
   };
+  return { postSlug };
 }
 
 const details = ({ loaderData }: Route.ComponentProps) => {
-  const { postSlug, getMarkDown } = loaderData;
-  console.log(getMarkDown, postSlug);
+  const { postSlug } = loaderData;
   return (
     <main className="min-h-screen bg-charcoal-950 text-charcoal-100 selection:bg-brand-500 selection:text-white">
       <article className="mx-auto max-w-3xl px-3 pt-8 pb-24 md:pt-20">
@@ -70,7 +74,7 @@ const details = ({ loaderData }: Route.ComponentProps) => {
 
         {/* Markdown Body */}
         <div className="prose prose-invert prose-blue max-w-none prose-headings:font-bold prose-headings:tracking-normal prose-headings:text-white prose-headings:leading-relaxed prose-p:leading-normal prose-p:text-charcoal-400 prose-a:text-brand-400 prose-a:no-underline hover:prose-a:underline prose-strong:text-white prose-code:rounded prose-code:bg-charcoal-900 prose-code:px-1.5 prose-code:py-0.5 prose-code:text-brand-400 prose-pre:bg-charcoal-900/70">
-          <ReactMarkdown>{getMarkDown}</ReactMarkdown>
+          <ReactMarkdown>{postSlug.body}</ReactMarkdown>
         </div>
 
         <footer className="mt-12 flex items-center justify-between pt-8">

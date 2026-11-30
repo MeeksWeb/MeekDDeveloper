@@ -1,15 +1,18 @@
 import { motion } from "motion/react";
+import { data } from "react-router";
 import ProjectsCard from "~/components/ProjectsCard";
 import { reveal } from "~/motion";
-import type { Projects, StrapiProjects, StrapiResponse } from "~/type";
+import type { StrapiProjects, StrapiResponse } from "~/type";
 import type { Route } from "./+types/index";
 
-export async function loader({
-  request,
-}: Route.LoaderArgs): Promise<{ projects: Projects[] }> {
+export async function loader({ request }: Route.LoaderArgs) {
   const apiUrl = import.meta.env.VITE_API_URL;
   const imageUrl = import.meta.env.VITE_IMAGE_URL;
-  const res = await fetch(`${apiUrl}/projects?sort=date:desc&populate=*`);
+
+  const startedAt = performance.now();
+  const res = await fetch(`${apiUrl}/projects?sort=date:desc&populate=image`, {
+    signal: request.signal,
+  });
 
   if (!res.ok)
     throw new Response("Failed to fetch data", {
@@ -17,6 +20,7 @@ export async function loader({
     });
 
   const json: StrapiResponse<StrapiProjects> = await res.json();
+  const duration = Math.round(performance.now() - startedAt);
 
   const projects = json.data.map((item) => ({
     // ...item,
@@ -33,11 +37,26 @@ export async function loader({
     solution: item.solution,
     overview: item.overview,
     image: item.image?.url
-      ? `${imageUrl}${item.image.formats?.medium?.url ?? item.image.url}`
+      ? `${imageUrl}${
+          item.image.formats?.small?.url ??
+          item.image.formats?.medium?.url ??
+          item.image.formats?.thumbnail?.url ??
+          item.image.url
+        }`
       : "/no-image.png",
   }));
 
-  return { projects };
+  return data(
+    { projects },
+    { headers: { "Server-Timing": `strapi;dur=${duration}` } },
+  );
+}
+
+export function headers({ parentHeaders, loaderHeaders }: Route.HeadersArgs) {
+  const headers = new Headers(parentHeaders);
+  const timing = loaderHeaders.get("Server-Timing");
+  if (timing) headers.append("Server-Timing", timing);
+  return headers;
 }
 
 const ProjectPage = ({ loaderData }: Route.ComponentProps) => {

@@ -3,23 +3,34 @@ import { useState } from "react";
 import BlogPostCard from "~/components/BlogPostCard";
 import SearchFilter from "~/components/SearchFilter";
 import { reveal } from "~/motion";
-import type { BlogPostMeta } from "~/type";
+import type { BlogPostMeta, StrapiBlogPost, StrapiResponse } from "~/type";
 import type { Route } from "./+types";
 
 export async function loader({
   request,
 }: Route.LoaderArgs): Promise<{ blogPost: BlogPostMeta[] }> {
-  const newUrl = new URL("/post-meta.json", request.url);
-  const res = await fetch(newUrl.href);
+  const apiUrl = import.meta.env.VITE_API_URL;
+  const imageUrl = import.meta.env.VITE_IMAGE_URL;
+
+  const res = await fetch(`${apiUrl}/blog-posts?sort=date:desc`);
   if (!res.ok)
     throw new Response("Failed to fetch data", {
       status: res.status,
     });
 
-  const data = await res.json();
+  const json: StrapiResponse<StrapiBlogPost> = await res.json();
+  const blogPost = json.data.map((item) => ({
+    id: item.id,
+    documentId: item.documentId,
+    title: item.title,
+    slug: item.slug,
+    excerpt: item.excerpt,
+    body: item.body,
+    date: item.date,
+  }));
 
   return {
-    blogPost: data,
+    blogPost,
   };
 }
 
@@ -27,11 +38,7 @@ const BlogPage = ({ loaderData }: Route.ComponentProps) => {
   const [searchQuery, setSearchQuery] = useState("");
   const { blogPost } = loaderData;
 
-  const sortedPost = [...blogPost].sort(
-    (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime(),
-  );
-
-  const filteredPost = sortedPost.filter((post) => {
+  const filteredPost = blogPost.filter((post) => {
     const result = post.title.toLowerCase().includes(searchQuery.toLowerCase());
     return result;
   });

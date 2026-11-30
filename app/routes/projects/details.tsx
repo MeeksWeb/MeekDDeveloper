@@ -11,7 +11,7 @@ export async function loader({ params }: Route.LoaderArgs) {
   const imageUrl = import.meta.env.VITE_IMAGE_URL;
 
   const res = await fetch(
-    `${apiUrl}/projects?filters[documentId][$eq]=${documentId}&populate=*`,
+    `${apiUrl}/projects?filters[documentId][$eq]=${documentId}&populate=image`,
   );
   if (!res.ok) {
     throw new Response("Failed to load project", {
