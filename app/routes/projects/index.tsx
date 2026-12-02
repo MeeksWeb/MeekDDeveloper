@@ -13,7 +13,7 @@ export async function loader({ request }: Route.LoaderArgs) {
   const res = await fetch(`${apiUrl}/projects?sort=date:desc&populate=image`, {
     signal: request.signal,
   });
-
+ 
   if (!res.ok)
     throw new Response("Failed to fetch data", {
       status: res.status,
@@ -37,13 +37,13 @@ export async function loader({ request }: Route.LoaderArgs) {
     solution: item.solution,
     overview: item.overview,
     image: item.image?.url
-      ? `${imageUrl}${
+      ? `${
           item.image.formats?.small?.url ??
           item.image.formats?.medium?.url ??
           item.image.formats?.thumbnail?.url ??
           item.image.url
         }`
-      : "/no-image.png",
+      : "/image.png",
   }));
 
   return data(

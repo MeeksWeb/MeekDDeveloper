@@ -34,13 +34,13 @@ export async function loader({
     solution: item.solution,
     overview: item.overview,
     image: item.image?.url
-      ? `${imageUrl}${
+      ? `${
           item.image.formats?.small?.url ??
           item.image.formats?.medium?.url ??
           item.image.formats?.thumbnail?.url ??
           item.image.url
         }`
-      : "/no-image.png",
+      : "/image.png",
   }));
 
   return {

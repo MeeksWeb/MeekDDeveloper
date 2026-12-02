@@ -38,7 +38,7 @@ export async function loader({ params }: Route.LoaderArgs) {
     problem: data.problem,
     solution: data.solution,
     overview: data.overview,
-    image: data.image?.url ? `${imageUrl}${data.image.url}` : "/no-image.png",
+    image: data.image?.url ? `${imageUrl}${data.image.url}` : "/image.png",
   };
 
   return { project };
