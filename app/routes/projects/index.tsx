@@ -13,7 +13,7 @@ export async function loader({ request }: Route.LoaderArgs) {
   const res = await fetch(`${apiUrl}/projects?sort=date:desc&populate=image`, {
     signal: request.signal,
   });
- 
+
   if (!res.ok)
     throw new Response("Failed to fetch data", {
       status: res.status,
@@ -46,17 +46,7 @@ export async function loader({ request }: Route.LoaderArgs) {
       : "/image.png",
   }));
 
-  return data(
-    { projects },
-    { headers: { "Server-Timing": `strapi;dur=${duration}` } },
-  );
-}
-
-export function headers({ parentHeaders, loaderHeaders }: Route.HeadersArgs) {
-  const headers = new Headers(parentHeaders);
-  const timing = loaderHeaders.get("Server-Timing");
-  if (timing) headers.append("Server-Timing", timing);
-  return headers;
+  return data({ projects });
 }
 
 const ProjectPage = ({ loaderData }: Route.ComponentProps) => {
