@@ -8,6 +8,8 @@ import FeaturedCard from "./FeaturedCard";
 const FeaturedProjects = ({ projects }: { projects: Projects[] }) => {
   const featuredProjects = projects.slice(0, 2);
 
+  if (featuredProjects.length === 0) return null;
+
   return (
     <motion.section {...reveal} className="px-4 py-16 ">
       <div className="flex justify-between items-end mb-10">
